@@ -12,10 +12,12 @@
 
 using namespace std;
 
-
-
 int main(){
-	sf::RenderWindow window(sf::VideoMode(1024, 720), "SFML app");
+	sf::RenderWindow window(
+    	sf::VideoMode(720, 720),
+    	"SFML app",
+    	sf::Style::Titlebar | sf::Style::Close
+	);
 	window.setFramerateLimit(60);
 	
 	Serpiente snake;
@@ -64,10 +66,6 @@ int main(){
 				default: break;
 				}
 			}
-			else if (event.type == sf::Event::Resized){
-				sf::FloatRect visibleArea(0, 0, event.size.width, event.size.height);
-				window.setView(sf::View(visibleArea));
-			}
 		}
 
 		sf::Time deltaTime = clock.restart();
@@ -86,22 +84,25 @@ int main(){
 
 		//game code...
 		window.clear();
-		imprimirLimites(window);
-		apple.imprimir(window);
-		snake.imprimirCuerpo(window);
 		timer+=deltaTimeSeconds;
-		if(!gameOver && timer>=moveInterval && !snake.choque()){
+		if(!gameOver && timer>=moveInterval){
 			timer-=moveInterval;
 			bool crecer=snake.vaAComer(apple);
 			snake.mover(crecer);
+			gameOver=snake.choque();
 			if(crecer){
 				apple.reubicar(snake.getCuerpo());
 				puntos++;
 			}
+			if(puntos>mejor){
+				mejor=puntos;
+				guardarMejorPuntaje(mejor);
+			}
 		}
-		else if(snake.choque()){
-			gameOver=true;
-		}
+		timer=min(timer, moveInterval);
+		imprimirLimites(window);
+		apple.imprimir(window);
+		snake.imprimirCuerpo(window);
 			
 
 	#pragma region imgui

@@ -10,10 +10,10 @@ constexpr int DERECHA   = 77;
 constexpr int ESC       = 27;
 */
 
-constexpr int LIM_SUP = 4;
-constexpr int LIM_INF = 20;
-constexpr int LIM_IZQ = 4;
-constexpr int LIM_DER = 20;
+constexpr int LIM_SUP = 3;
+constexpr int LIM_INF = 19;
+constexpr int LIM_IZQ = 3;
+constexpr int LIM_DER = 19;
 
 constexpr int CELL_SIZE = 32;
 
@@ -36,8 +36,10 @@ struct Segmento {
 
 class Manzana {
     int coordX, coordY;
+    sf::Texture texture;
+    sf::Sprite sprite;
 public:
-    Manzana(int _x, int _y) : coordX(_x), coordY(_y) {}
+    Manzana(int _x, int _y);
     int getCoordX() const;
     int getCoordY() const;
     void reubicar(const std::vector<Segmento>&snake);

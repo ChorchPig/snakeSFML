@@ -4,14 +4,18 @@
 
 using namespace std;
 
+Manzana::Manzana(int _x, int _y){
+    if(!texture.loadFromFile("../resources/apple.png")){
+        std::cerr << "No se pudo cargar la imagen. (Manzana)\n";
+    }
+    sprite.setTexture(texture);
+	coordX=_x;
+	coordY=_y;
+}
+
 void Manzana::imprimir(sf::RenderWindow &window){
-	sf::CircleShape apple (CELL_SIZE/2);
-	apple.setFillColor(sf::Color::Red);
-	apple.setPosition(
-		coordX * CELL_SIZE, 
-		coordY * CELL_SIZE
-	);
-	window.draw(apple);
+    sprite.setPosition(coordX*CELL_SIZE, coordY*CELL_SIZE);
+	window.draw(sprite);
 }
 
 void Manzana::reubicar(const vector<Segmento>& cuerpo) {
