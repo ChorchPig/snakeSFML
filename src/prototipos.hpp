@@ -2,13 +2,6 @@
 #define PROTOTIPOS_H_INCLUDED
 
 #include <vector>
-/*
-constexpr int ARRIBA    = 72;
-constexpr int ABAJO     = 80;
-constexpr int IZQUIERDA = 75;
-constexpr int DERECHA   = 77;
-constexpr int ESC       = 27;
-*/
 
 constexpr int LIM_SUP = 3;
 constexpr int LIM_INF = 19;
@@ -17,20 +10,28 @@ constexpr int LIM_DER = 19;
 
 constexpr int CELL_SIZE = 32;
 
-void imprimirLimites(sf::RenderWindow &window);
-int imprimirPuntaje(sf::RenderWindow &window, int puntos);
-int leerMejorPuntaje();
-void guardarMejorPuntaje(int nuevoPuntaje);
-int imprimirMejorPuntaje(sf::RenderWindow &window, int mejor);
-
 struct Segmento {
     int x, y;
-    Segmento(int _x, int _y) : x(_x), y(_y) {}
+    Segmento(int _x=0, int _y=0) : x(_x), y(_y) {}
     bool operator==(const Segmento& otro) const {
         return x == otro.x && y == otro.y;
     }
     bool operator!=(const Segmento& otro) const {
-        return x != otro.x && y != otro.y;
+        return !(*this==otro);
+    }
+   Segmento operator-(const Segmento& otro) const {
+    return Segmento(x - otro.x, y - otro.y);
+    }
+};
+
+struct Pasto{
+    sf::Texture texture;
+    sf::Sprite sprite;
+    Pasto(){
+        if(!texture.loadFromFile("../resources/grass.png")){
+        std::cerr << "No se pudo cargar la imagen. (Pasto)\n";
+        }
+        sprite.setTexture(texture);
     }
 };
 
@@ -49,6 +50,14 @@ public:
 class Serpiente {
     int directionX, directionY;
     std::vector<Segmento> cuerpo;
+
+    sf::Texture texturaCabeza;
+    sf::Texture texturaCuerpo;
+    sf::Texture texturaCuerpoGiro;
+    sf::Texture texturaCola;
+
+    sf::Sprite sprite;
+
 public:
     Serpiente();
     void imprimirCuerpo(sf::RenderWindow &window);
@@ -58,5 +67,11 @@ public:
     bool vaAComer(const Manzana& manzana) const;
     const std::vector<Segmento>& getCuerpo() const;
 };
+
+void imprimirLimites(sf::RenderWindow &window, Pasto &pasto);
+int imprimirPuntaje(sf::RenderWindow &window, const int puntos);
+int leerMejorPuntaje();
+void guardarMejorPuntaje(int nuevoPuntaje);
+int imprimirMejorPuntaje(sf::RenderWindow &window, const int mejor);
 
 #endif

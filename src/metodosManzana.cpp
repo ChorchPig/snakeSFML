@@ -6,7 +6,7 @@ using namespace std;
 
 Manzana::Manzana(int _x, int _y){
     if(!texture.loadFromFile("../resources/apple.png")){
-        std::cerr << "No se pudo cargar la imagen. (Manzana)\n";
+        cerr << "No se pudo cargar la imagen. (Manzana)\n";
     }
     sprite.setTexture(texture);
 	coordX=_x;

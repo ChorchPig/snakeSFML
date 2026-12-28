@@ -5,34 +5,25 @@
 
 using namespace std;
 
-void imprimirLimites(sf::RenderWindow &window){
-	sf::RectangleShape cell(sf::Vector2f(CELL_SIZE, CELL_SIZE));
-
+void imprimirLimites(sf::RenderWindow &window, Pasto &pasto){ //agregar una estructura para no estar cargando el sprite del pasto constantementes
 	for(int i=LIM_SUP; i<LIM_INF; i++){
 		for(int j=LIM_IZQ; j<LIM_DER; j++){
-		cell.setPosition(
-			j * CELL_SIZE,
-			i * CELL_SIZE
-		);
-		if( (i%2!=0&&j%2!=0) || (i%2==0&&j%2==0) )
-			cell.setFillColor(sf::Color::Green);
-		else 
-			cell.setFillColor(sf::Color(35, 109, 42));
-		window.draw(cell);
+		    pasto.sprite.setPosition(i*CELL_SIZE, j*CELL_SIZE);
+			window.draw(pasto.sprite);
 		}
 	}
 }
 
-int imprimirPuntaje(sf::RenderWindow &window, int puntos){ 
+int imprimirPuntaje(sf::RenderWindow &window, const int puntos){ 
     sf::Font font;
 	if (!font.loadFromFile("../resources/DejaVuSans.ttf")){
-		std::cerr << "No se pudo cargar la fuente. (Puntaje)\n";
+		cerr << "No se pudo cargar la fuente. (Puntaje)\n";
 		return -1;
 	}
 	sf::Text texto;
 	texto.setFont(font);
-	texto.setString("Puntaje: "+std::to_string(puntos));
-	texto.setCharacterSize(15);
+	texto.setString("Puntaje: "+to_string(puntos));
+	texto.setCharacterSize(15); //Capaz me conviene utilizar una constante definida en prototipos.hpp
 	texto.setFillColor(sf::Color::White);
 	texto.setPosition(LIM_IZQ*CELL_SIZE, (LIM_SUP-1)*CELL_SIZE);
     window.draw(texto);
@@ -60,16 +51,16 @@ void guardarMejorPuntaje(int nuevoPuntaje) {
     }
 }
 
-int imprimirMejorPuntaje(sf::RenderWindow &window, int mejor){
+int imprimirMejorPuntaje(sf::RenderWindow &window, const int mejor){
     sf::Font font;
 	if (!font.loadFromFile("../resources/DejaVuSans.ttf")){
-		std::cerr << "No se pudo cargar la fuente. (High-score)\n";
+		cerr << "No se pudo cargar la fuente. (High-score)\n";
 		return -1;
 	}
 	sf::Text texto;
 	texto.setFont(font);
-	texto.setString("Mejor: "+std::to_string(mejor));
-	texto.setCharacterSize(15);
+	texto.setString("Mejor: "+to_string(mejor));
+	texto.setCharacterSize(15); //Capaz me conviene utilizar una constante definida en prototipos.hpp
 	texto.setFillColor(sf::Color::White);
 	texto.setPosition((LIM_DER-5)*CELL_SIZE, (LIM_SUP-1)*CELL_SIZE);
     window.draw(texto);

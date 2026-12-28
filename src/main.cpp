@@ -15,13 +15,14 @@ using namespace std;
 int main(){
 	sf::RenderWindow window(
     	sf::VideoMode(720, 720),
-    	"SFML app",
+    	"Snake",
     	sf::Style::Titlebar | sf::Style::Close
 	);
 	window.setFramerateLimit(60);
 	
 	Serpiente snake;
 	Manzana apple((LIM_IZQ+LIM_DER)/2 + 4, (LIM_SUP+LIM_INF)/2);
+	Pasto pasto;
 	int puntos=0, mejor=leerMejorPuntaje();
 	bool gameOver=false;
 
@@ -43,29 +44,37 @@ int main(){
 	float timer=0.f;
 	const float moveInterval=0.15f;
 
-	
 	while (window.isOpen()){
 		sf::Event event;
 		while (window.pollEvent(event)){		
-			#pragma region imgui
+		#pragma region imgui
 				ImGui::SFML::ProcessEvent(window, event);
 			#pragma endregion
 				
 			if (event.type == sf::Event::Closed)
 					window.close();
 			else if (event.type == sf::Event::KeyPressed){
-				switch (event.key.code){ //problema en cambiarDirección()
-				case sf::Keyboard::Up :	
-					snake.cambiarDireccion(0, -1); break;
-				case sf::Keyboard::Down :
-					snake.cambiarDireccion(0, 1); break;
-				case sf::Keyboard::Left :
-					snake.cambiarDireccion(-1, 0); break;
-				case sf::Keyboard::Right :
-					snake.cambiarDireccion(1, 0); break;
-				default: break;
+					switch (event.key.code) {
+					case sf::Keyboard::Up:
+					case sf::Keyboard::W:
+							snake.cambiarDireccion(0, -1);
+							break;
+					case sf::Keyboard::Down:
+					case sf::Keyboard::S:
+						snake.cambiarDireccion(0, 1);
+						break;
+					case sf::Keyboard::Left:
+					case sf::Keyboard::A:
+						snake.cambiarDireccion(-1, 0);
+						break;
+					case sf::Keyboard::Right:
+					case sf::Keyboard::D:
+						snake.cambiarDireccion(1, 0);
+						break;
+
+					default: break;
+					}
 				}
-			}
 		}
 
 		sf::Time deltaTime = clock.restart();
@@ -87,9 +96,9 @@ int main(){
 		timer+=deltaTimeSeconds;
 		if(!gameOver && timer>=moveInterval){
 			timer-=moveInterval;
+			gameOver=snake.choque();
 			bool crecer=snake.vaAComer(apple);
 			snake.mover(crecer);
-			gameOver=snake.choque();
 			if(crecer){
 				apple.reubicar(snake.getCuerpo());
 				puntos++;
@@ -100,19 +109,17 @@ int main(){
 			}
 		}
 		timer=min(timer, moveInterval);
-		imprimirLimites(window);
+		imprimirLimites(window, pasto);
 		apple.imprimir(window);
-		snake.imprimirCuerpo(window);
-			
+		snake.imprimirCuerpo(window); //Tras gameOver el jugador todavía puede cambiar la orientación de la cabeza.
 
 	#pragma region imgui
 		ImGui::SFML::Render(window);
 	#pragma endregion
-	imprimirMejorPuntaje(window, mejor);
-	imprimirPuntaje(window, puntos);
-	window.display();
+		imprimirMejorPuntaje(window, mejor);
+		imprimirPuntaje(window, puntos);
+		window.display();
 	}
-	guardarMejorPuntaje(puntos);
 
 #pragma region imgui
 	ImGui::SFML::Shutdown();
